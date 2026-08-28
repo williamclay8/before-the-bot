@@ -3,6 +3,15 @@ import { ANSWER_HARD, ANSWER_SOFT } from '../types'
 import { confidenceLabel } from '../lib/text'
 import { Timer } from './Timer'
 
+const DARES = [
+  'One sentence you’d defend to a skeptic.',
+  'Name the number that would reverse you.',
+  'No outline is coming. Write anyway.',
+  'If you’re hedging, put the hedge in the blind spot.',
+  'Beat the machine to a decision, not a paragraph.',
+  'The reveal is locked until you are.',
+]
+
 function clampNum(v: string): number {
   const n = Number(v)
   if (!Number.isFinite(n)) return 0
@@ -34,10 +43,18 @@ export function ThinkingRace({
   const [confidence, setConfidence] = useState(60)
   const [blindSpot, setBlindSpot] = useState('')
   const [snap, setSnap] = useState(false)
+  const [dare, setDare] = useState(0)
 
   useEffect(() => {
     if (locked) setSnap(true)
   }, [locked])
+
+  useEffect(() => {
+    if (locked || machineReady) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const id = window.setInterval(() => setDare((d) => (d + 1) % DARES.length), 3200)
+    return () => window.clearInterval(id)
+  }, [locked, machineReady])
 
   const overSoft = answer.length > ANSWER_SOFT
   const canLock = answer.trim().length > 0 && !locked
@@ -68,6 +85,9 @@ export function ThinkingRace({
             <h2>What do you believe?</h2>
             <p>Commit before you see the machine’s answer.</p>
           </div>
+          <p className="dare" aria-live="polite">
+            {machineReady ? 'THE MACHINE HAS ANSWERED. Still hidden. Finish.' : DARES[dare]}
+          </p>
           <p className="prompt-chip">{prompt}</p>
 
           <div className="field">
