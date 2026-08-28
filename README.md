@@ -2,6 +2,8 @@
 
 Human-versus-machine judgment arena. You ask a question. The agent thinks in the dark. You commit first.
 
+**Live:** https://williamclay8.github.io/before-the-bot/
+
 ## Run
 
 ```bash
